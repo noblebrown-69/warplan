@@ -1,0 +1,4 @@
+warplan
+*.o
+*~
+.DS_Store
