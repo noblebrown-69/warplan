@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WarPlan Tasks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .task { margin-left: 20px; }
+        .collapsed > ul { display: none; }
+        .status-todo { background-color: #fef3c7; }
+        .status-done { background-color: #d1fae5; }
+    </style>
+</head>
+<body class="bg-gray-50 p-6">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">WarPlan Tasks</h1>
+        <div id="tasks" class="space-y-2">
+<ul>
+  <li class="task status-todo" data-status=""><button class="status-btn bg-yellow-200 px-2 py-1 mr-2">Todo</button><span class="task-title">• •</span> <button class="add-sub-btn bg-green-200 px-2 py-1 mr-2">+</button><button class="delete-btn bg-red-200 px-2 py-1">x</button></li>
+  <ul>
+    <li class="task status-todo" data-status="todo"><button class="status-btn bg-yellow-200 px-2 py-1 mr-2">Todo</button><span class="task-title">Adding Editing line one</span> <button class="add-sub-btn bg-green-200 px-2 py-1 mr-2">+</button><button class="delete-btn bg-red-200 px-2 py-1">x</button></li>
+    <ul>
+      <li class="task status-todo" data-status="todo"><button class="status-btn bg-yellow-200 px-2 py-1 mr-2">Todo</button><span class="task-title">• Sub task</span> <button class="add-sub-btn bg-green-200 px-2 py-1 mr-2">+</button><button class="delete-btn bg-red-200 px-2 py-1">x</button></li>
+    </ul>
+    <li class="task status-todo" data-status="todo"><button class="status-btn bg-yellow-200 px-2 py-1 mr-2">Todo</button><span class="task-title">Adding line two</span> <button class="add-sub-btn bg-green-200 px-2 py-1 mr-2">+</button><button class="delete-btn bg-red-200 px-2 py-1">x</button></li>
+    <li class="task status-todo" data-status="todo"><button class="status-btn bg-yellow-200 px-2 py-1 mr-2">Todo</button><span class="task-title">Adding line 3 after deleting it</span> <button class="add-sub-btn bg-green-200 px-2 py-1 mr-2">+</button><button class="delete-btn bg-red-200 px-2 py-1">x</button></li>
+    <li class="task status-todo" data-status="todo"><button class="status-btn bg-yellow-200 px-2 py-1 mr-2">Todo</button><span class="task-title">OK, so add and delete works fine.  Would be nice to have nested bullets available (sub-tasks under current tasks) Also the edit feature is a little scuffed.  added the new content but left the first word of the old content.</span> <button class="add-sub-btn bg-green-200 px-2 py-1 mr-2">+</button><button class="delete-btn bg-red-200 px-2 py-1">x</button></li>
+    <li class="task status-todo" data-status="todo"><button class="status-btn bg-yellow-200 px-2 py-1 mr-2">Todo</button><span class="task-title">• Conquer the world</span> <button class="add-sub-btn bg-green-200 px-2 py-1 mr-2">+</button><button class="delete-btn bg-red-200 px-2 py-1">x</button></li>
+    <li class="task status-todo" data-status="todo"><button class="status-btn bg-yellow-200 px-2 py-1 mr-2">Todo</button><span class="task-title">New Task</span> <button class="add-sub-btn bg-green-200 px-2 py-1 mr-2">+</button><button class="delete-btn bg-red-200 px-2 py-1">x</button></li>
+    <ul>
+      <li class="task status-todo" data-status="todo"><button class="status-btn bg-yellow-200 px-2 py-1 mr-2">Todo</button><span class="task-title">• •</span> <button class="add-sub-btn bg-green-200 px-2 py-1 mr-2">+</button><button class="delete-btn bg-red-200 px-2 py-1">x</button></li>
+    </ul>
+    <li class="task status-todo" data-status="todo"><button class="status-btn bg-yellow-200 px-2 py-1 mr-2">Todo</button><span class="task-title">Another new task</span> <button class="add-sub-btn bg-green-200 px-2 py-1 mr-2">+</button><button class="delete-btn bg-red-200 px-2 py-1">x</button></li>
+    <li class="task status-todo" data-status="todo"><button class="status-btn bg-yellow-200 px-2 py-1 mr-2">Todo</button><span class="task-title">Test CLI add task</span> <button class="add-sub-btn bg-green-200 px-2 py-1 mr-2">+</button><button class="delete-btn bg-red-200 px-2 py-1">x</button></li>
+  </ul>
+</ul>
+
+        </div>
+        <button id="saveBtn" class="mt-6 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Save to File</button>
+    </div>
+    <script>
+        // JS for interactive editing — WHY: Teaches DOM manipulation, event handling, modern JS
+        document.addEventListener('DOMContentLoaded', function() {
+            // Make titles editable — WHY: Inline editing for speed
+            document.querySelectorAll('.task-title').forEach(title => {
+                title.addEventListener('dblclick', function() {
+                    const input = document.createElement('input');
+                    input.value = this.textContent;
+                    input.className = 'border p-1';
+                    this.replaceWith(input);
+                    input.focus();
+                    input.addEventListener('blur', () => {
+                        const span = document.createElement('span');
+                        span.className = 'task-title';
+                        span.textContent = input.value;
+                        input.replaceWith(span);
+                    });
+                });
+            });
+
+            // Toggle status — WHY: Click to mark done/todo
+            document.querySelectorAll('.status-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const li = this.closest('li');
+                    li.classList.toggle('status-todo');
+                    li.classList.toggle('status-done');
+                    this.textContent = li.classList.contains('status-done') ? 'Done' : 'Todo';
+                });
+            });
+
+            // Add sub-task — WHY: Dynamic tree building
+            document.querySelectorAll('.add-sub-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const li = this.closest('li');
+                    const ul = li.querySelector('ul') || document.createElement('ul');
+                    if (!li.contains(ul)) li.appendChild(ul);
+                    const newLi = document.createElement('li');
+                    newLi.className = 'task status-todo';
+                    newLi.innerHTML = '<button class="status-btn bg-yellow-200 px-2 py-1 mr-2">Todo</button><span class="task-title">New Sub-task</span> <button class="add-sub-btn bg-green-200 px-2 py-1 mr-2">+</button> <button class="delete-btn bg-red-200 px-2 py-1">x</button>';
+                    ul.appendChild(newLi);
+                });
+            });
+
+            // Delete task — WHY: Remove from DOM
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('li').remove();
+                });
+            });
+
+            // Toggle collapse — WHY: Hide/show sub-tasks
+            document.querySelectorAll('.task-title').forEach(title => {
+                title.addEventListener('click', function() {
+                    const li = this.closest('li');
+                    li.classList.toggle('collapsed');
+                });
+            });
+
+            // Save to file — WHY: Download updated HTML
+            document.getElementById('saveBtn').addEventListener('click', function() {
+                const html = document.documentElement.outerHTML;
+                const blob = new Blob([html], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'WarPlan_Updated.html';
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+        });
+    </script>
+</body>
+</html>
